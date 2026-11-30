@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect — Mates & Mobility</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col md:flex-row">
+
+  <!-- Responsive Sidebar -->
+  <aside class="w-full md:w-64 bg-white border-b md:border-r p-4 flex md:flex-col justify-between">
+    <div>
+      <div class="flex items-center gap-2 font-bold text-xl text-purple-700 mb-4 md:mb-8">
+        <span>👥 Mates & Mobility</span>
+      </div>
+      <nav class="flex md:flex-col gap-2 overflow-x-auto">
+        <button onclick="showView('create')" id="nav-create" class="px-4 py-2.5 rounded-xl text-left text-sm font-medium bg-purple-100 text-purple-700 whitespace-nowrap">
+          ➕ Request a Mate
+        </button>
+        <button onclick="showView('myposts')" id="nav-myposts" class="px-4 py-2.5 rounded-xl text-left text-sm font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">
+          📋 My Posts
+        </button>
+      </nav>
+    </div>
+
+    <div class="mt-4 md:mt-auto pt-3 border-t text-xs">
+      <div id="auth-status" class="text-gray-500 mb-2">Not logged in</div>
+      <button onclick="openAuthModal()" class="w-full py-2 px-3 bg-gray-900 text-white rounded-lg font-medium">
+        Login / Register
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full">
+
+    <!-- VIEW 1: CREATE MATE REQUEST -->
+    <section id="view-create" class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border">
+      <h1 class="text-xl md:text-2xl font-bold mb-1">Create a Mate Request</h1>
+      <p class="text-sm text-gray-500 mb-5">Post a request under Transport, Restaurant, Roommate, or Housemate.</p>
+
+      <div id="create-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+      <!-- 4 Category Selector -->
+      <label class="block text-sm font-medium mb-2">Category</label>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <button type="button" onclick="selectCategory('Transport')" data-cat="Transport" class="cat-btn p-3 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-700 font-semibold text-sm">🚗 Transport</button>
+        <button type="button" onclick="selectCategory('Restaurant')" data-cat="Restaurant" class="cat-btn p-3 rounded-xl border bg-gray-50 font-semibold text-sm">🍽️ Restaurant</button>
+        <button type="button" onclick="selectCategory('Roommate')" data-cat="Roommate" class="cat-btn p-3 rounded-xl border bg-gray-50 font-semibold text-sm">🛏️ Roommate</button>
+        <button type="button" onclick="selectCategory('Housemate')" data-cat="Housemate" class="cat-btn p-3 rounded-xl border bg-gray-50 font-semibold text-sm">🏠 Housemate</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">Why do you need a mate? (Reason) *</label>
+          <textarea id="f-reason" rows="2" class="w-full border rounded-xl p-2.5 text-sm" placeholder="Daily commute to campus. Looking for 2 mates to share a ride."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">When (Date) *</label>
+          <input id="f-date" type="date" class="w-full border rounded-xl p-2.5 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Time (Required for Transport/Restaurant)</label>
+          <input id="f-time" type="time" value="08:00" class="w-full border rounded-xl p-2.5 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Where (Pickup / Place) *</label>
+          <input id="f-location" type="text" class="w-full border rounded-xl p-2.5 text-sm" placeholder="Dhanmondi 27" />
+        </div>
+
+        <div id="dest-wrapper">
+          <label class="block text-sm font-medium mb-1">Destination (Required for Transport) *</label>
+          <input id="f-destination" type="text" class="w-full border rounded-xl p-2.5 text-sm" placeholder="BRAC University" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Mates Needed *</label>
+          <input id="f-mates" type="number" min="1" value="2" class="w-full border rounded-xl p-2.5 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Budget per Mate (BDT)</label>
+          <input id="f-budget" type="number" min="0" value="3000" class="w-full border rounded-xl p-2.5 text-sm" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">Requirements (comma separated)</label>
+          <input id="f-reqs" type="text" value="Gender: Any, Dept: CSE, Non-smoker" class="w-full border rounded-xl p-2.5 text-sm" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">Who will accompany whom? *</label>
+          <input id="f-accompany" type="text" class="w-full border rounded-xl p-2.5 text-sm" placeholder="I will travel with my friend Rafi. We want 2 more mates." />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3 mt-6">
+        <button type="button" onclick="submitPost('draft')" class="px-4 py-2.5 border rounded-xl text-sm font-medium hover:bg-gray-50">Save Draft</button>
+        <button type="button" onclick="submitPost('active')" class="px-6 py-2.5 bg-purple-600 text-white rounded-xl text-sm font-medium hover:bg-purple-700">Post Request</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MY POSTS (ACTIVE / CLOSED / EXPIRED / DRAFT) -->
+    <section id="view-myposts" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold">My Posts</h1>
+          <p class="text-sm text-gray-500">Manage your mate requests in real time.</p>
+        </div>
+        <button onclick="showView('create')" class="px-4 py-2 bg-purple-600 text-white rounded-xl text-sm font-medium self-start">+ New Request</button>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button onclick="loadMyPosts('active')" id="tab-active" class="tab-btn px-4 py-1.5 rounded-full text-sm font-medium bg-purple-600 text-white">Active (0)</button>
+        <button onclick="loadMyPosts('closed')" id="tab-closed" class="tab-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border">Closed (0)</button>
+        <button onclick="loadMyPosts('expired')" id="tab-expired" class="tab-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border">Expired (0)</button>
+        <button onclick="loadMyPosts('draft')" id="tab-draft" class="tab-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border">Draft (0)</button>
+      </div>
+
+      <div id="posts-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- EDIT MODAL -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md space-y-4">
+      <h3 class="font-bold text-lg" id="edit-title">Edit Post</h3>
+      <input type="hidden" id="edit-id" />
+      <div>
+        <label class="block text-sm font-medium mb-1">Mates Needed</label>
+        <input id="edit-mates" type="number" min="1" class="w-full border rounded-xl p-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Budget (BDT)</label>
+        <input id="edit-budget" type="number" min="0" class="w-full border rounded-xl p-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Reason</label>
+        <textarea id="edit-reason" rows="2" class="w-full border rounded-xl p-2 text-sm"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeEditModal()" class="px-4 py-2 border rounded-xl text-sm">Cancel</button>
+        <button onclick="saveEdit()" class="px-4 py-2 bg-purple-600 text-white rounded-xl text-sm">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / REGISTER MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md space-y-4">
+      <h3 class="font-bold text-lg">Student Login / Quick Register</h3>
+      <div id="auth-msg" class="text-xs text-red-600"></div>
+      <input id="auth-name" type="text" placeholder="Name (only for Register)" class="w-full border rounded-xl p-2.5 text-sm" />
+      <input id="auth-sid" type="text" placeholder="Student ID e.g. 24301591 (for Register)" class="w-full border rounded-xl p-2.5 text-sm" />
+      <input id="auth-email" type="email" value="jibon@g.bracu.ac.bd" placeholder="Email" class="w-full border rounded-xl p-2.5 text-sm" />
+      <input id="auth-pass" type="password" value="Password123" placeholder="Password (min 8 chars)" class="w-full border rounded-xl p-2.5 text-sm" />
+      <div class="flex flex-wrap justify-end gap-2">
+        <button onclick="closeAuthModal()" class="px-3 py-2 border rounded-xl text-sm">Close</button>
+        <button onclick="doAuth('register')" class="px-4 py-2 bg-gray-800 text-white rounded-xl text-sm">Register</button>
+        <button onclick="doAuth('login')" class="px-4 py-2 bg-purple-600 text-white rounded-xl text-sm">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedCategory = "Transport";
+    let currentTab = "active";
+
+    // Default tomorrow's date
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    document.getElementById("f-date").value = tomorrow;
+
+    function getToken() {
+      return localStorage.getItem("token") || "";
+    }
+
+    function updateAuthUI() {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      document.getElementById("auth-status").textContent = user
+        ? `Logged in: ${user.name} (${user.student_id})`
+        : "Not logged in (Click below)";
+    }
+
+    function openAuthModal() { document.getElementById("auth-modal").classList.remove("hidden"); }
+    function closeAuthModal() { document.getElementById("auth-modal").classList.add("hidden"); }
+
+    async function doAuth(mode) {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-pass").value;
+      const body = mode === "register"
+        ? {
+            name: document.getElementById("auth-name").value.trim() || "Mehedi Hasan Jibon",
+            student_id: document.getElementById("auth-sid").value.trim() || "24301591",
+            email,
+            password,
+            department: "CSE",
+            gender: "Male"
+          }
+        : { email, password };
+
+      const res = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("auth-msg").textContent = data.error || JSON.stringify(data.details);
+        return;
+      }
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      updateAuthUI();
+      closeAuthModal();
+      if (currentTab) loadMyPosts(currentTab);
+    }
+
+    function showView(view) {
+      document.getElementById("view-create").classList.toggle("hidden", view !== "create");
+      document.getElementById("view-myposts").classList.toggle("hidden", view !== "myposts");
+      document.getElementById("nav-create").className = view === "create"
+        ? "px-4 py-2.5 rounded-xl text-left text-sm font-medium bg-purple-100 text-purple-700 whitespace-nowrap"
+        : "px-4 py-2.5 rounded-xl text-left text-sm font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap";
+      document.getElementById("nav-myposts").className = view === "myposts"
+        ? "px-4 py-2.5 rounded-xl text-left text-sm font-medium bg-purple-100 text-purple-700 whitespace-nowrap"
+        : "px-4 py-2.5 rounded-xl text-left text-sm font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap";
+      if (view === "myposts") loadMyPosts("active");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? "cat-btn p-3 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-700 font-semibold text-sm"
+          : "cat-btn p-3 rounded-xl border bg-gray-50 font-semibold text-sm";
+      });
+      document.getElementById("dest-wrapper").classList.toggle("hidden", cat !== "Transport");
+    }
+
+    // 1.3 CREATE POST
+    async function submitPost(status) {
+      const alertBox = document.getElementById("create-alert");
+      const reqs = document.getElementById("f-reqs").value.split(",").map(s => s.trim()).filter(Boolean);
+      const payload = {
+        category: selectedCategory,
+        reason: document.getElementById("f-reason").value,
+        event_date: document.getElementById("f-date").value,
+        event_time: document.getElementById("f-time").value || null,
+        location_name: document.getElementById("f-location").value,
+        destination_name: selectedCategory === "Transport" ? document.getElementById("f-destination").value : null,
+        mates_needed: Number(document.getElementById("f-mates").value),
+        budget: Number(document.getElementById("f-budget").value),
+        requirements: reqs,
+        accompany_note: document.getElementById("f-accompany").value,
+        status
+      };
+
+      const res = await fetch("/api/mate-requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getToken()}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertBox.className = "mb-4 p-3 rounded-lg text-sm bg-red-50 text-red-700";
+        alertBox.textContent = data.details ? JSON.stringify(data.details) : data.error;
+        alertBox.classList.remove("hidden");
+        if (res.status === 401) openAuthModal();
+        return;
+      }
+      alertBox.classList.add("hidden");
+      showView("myposts");
+    }
+
+    // 1.4 GET MY POSTS
+    async function loadMyPosts(status = "active") {
+      currentTab = status;
+      ["active", "closed", "expired", "draft"].forEach(t => {
+        document.getElementById(`tab-${t}`).className = t === status
+          ? "tab-btn px-4 py-1.5 rounded-full text-sm font-medium bg-purple-600 text-white"
+          : "tab-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border";
+      });
+
+      const res = await fetch(`/api/mate-requests/mine?status=${status}`, {
+        headers: { "Authorization": `Bearer ${getToken()}` }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 401) openAuthModal();
+        return;
+      }
+
+      document.getElementById("tab-active").textContent = `Active (${data.counts.active})`;
+      document.getElementById("tab-closed").textContent = `Closed (${data.counts.closed})`;
+      document.getElementById("tab-expired").textContent = `Expired (${data.counts.expired})`;
+      document.getElementById("tab-draft").textContent = `Draft (${data.counts.draft})`;
+
+      const list = document.getElementById("posts-list");
+      if (data.data.length === 0) {
+        list.innerHTML = `<div class="bg-white p-6 rounded-2xl border text-sm text-gray-500">No ${status} posts yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = data.data.map(p => `
+        <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-purple-600">${p.category}</span>
+            <h3 class="font-bold text-gray-900">${p.title}</h3>
+            <p class="text-xs text-gray-500 mt-1">
+              📅 ${p.event_date || ""} ${p.event_time || ""} • 👥 ${p.seats_label} • 💰 BDT ${p.budget ?? 0}
+            </p>
+            <p class="text-xs text-gray-600 mt-1">${p.reason || ""}</p>
+            <p class="text-xs text-gray-400 mt-0.5">Accompanying: ${p.accompany_note || "-"}</p>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            ${p.actions.includes("edit") ? `<button onclick='openEdit(${JSON.stringify(p)})' class="px-3 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-lg">Edit</button>` : ""}
+            ${p.actions.includes("close") ? `<button onclick="closePost(${p.id})" class="px-3 py-1.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-lg">Close</button>` : ""}
+            ${p.actions.includes("delete") ? `<button onclick="deletePost(${p.id})" class="px-3 py-1.5 text-xs font-medium bg-red-50 text-red-700 rounded-lg">Delete</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 1.5 EDIT POST
+    function openEdit(post) {
+      document.getElementById("edit-id").value = post.id;
+      document.getElementById("edit-title").textContent = `Edit: ${post.title}`;
+      document.getElementById("edit-mates").value = post.mates_needed;
+      document.getElementById("edit-budget").value = post.budget ?? 0;
+      document.getElementById("edit-reason").value = post.reason ?? "";
+      document.getElementById("edit-modal").classList.remove("hidden");
+    }
+    function closeEditModal() { document.getElementById("edit-modal").classList.add("hidden"); }
+
+    async function saveEdit() {
+      const id = document.getElementById("edit-id").value;
+      const res = await fetch(`/api/mate-requests/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({
+          mates_needed: Number(document.getElementById("edit-mates").value),
+          budget: Number(document.getElementById("edit-budget").value),
+          reason: document.getElementById("edit-reason").value
+        })
+      });
+      if (res.ok) {
+        closeEditModal();
+        loadMyPosts(currentTab);
+      }
+    }
+
+    // 1.6 CLOSE POST
+    async function closePost(id) {
+      const res = await fetch(`/api/mate-requests/${id}/close`, {
+        method: "PATCH",
+        headers: { "Authorization": `Bearer ${getToken()}` }
+      });
+      if (res.ok) loadMyPosts(currentTab);
+    }
+
+    // 1.7 DELETE POST
+    async function deletePost(id) {
+      if (!confirm("Delete this post permanently?")) return;
+      const res = await fetch(`/api/mate-requests/${id}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${getToken()}` }
+      });
+      if (res.ok) loadMyPosts(currentTab);
+    }
+
+    updateAuthUI();
+    if (!getToken()) openAuthModal();
+  </script>
+</body>
+</html>
